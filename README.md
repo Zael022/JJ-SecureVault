@@ -2,31 +2,7 @@
 
 Aplicación universitaria de notas privadas con React + Vite, Express, PostgreSQL, Sequelize y migraciones. Producción: frontend en Vercel, API en Render y base de datos en Supabase. Ningún dato personal se guarda legible en la base: el correo se busca mediante un índice ciego HMAC-SHA256 (`email_hash`). Usa sesiones de servidor, dos roles, cifrado autenticado (AES-256-GCM) para nombre, correo, título y contenido de notas, teléfono y datos de sesión, recuperación por correo y una bitácora de seguridad.
 
-**Estado:** desplegada en producción (Vercel + Render + Supabase). Lint, migraciones up/down/up, las 6 pruebas (incluida la de integración y la que comprueba que la base no guarda datos legibles), build y `npm audit` pasan en GitHub Actions con PostgreSQL 16. Pendientes y riesgos residuales en `docs/Informe_Seguridad.md` y `docs/Resultados_Verificacion.md`.
-
-## Enlaces para revisión
-
-**Aplicación**
-- App en producción: https://jj-securevault.vercel.app
-- Estado de la API: https://jj-securevault-api.onrender.com/health (plan gratuito: la primera respuesta puede tardar ~50 s)
-
-**Repositorio y CI/CD**
-- Repositorio: https://github.com/Zael022/JJ-SecureVault
-- Historial de commits: https://github.com/Zael022/JJ-SecureVault/commits/main
-- Pipeline de CI (GitHub Actions): https://github.com/Zael022/JJ-SecureVault/actions
-
-**Documentos**
-- README: https://github.com/Zael022/JJ-SecureVault/blob/main/README.md
-- Informe de seguridad: https://github.com/Zael022/JJ-SecureVault/blob/main/docs/Informe_Seguridad.md
-- Resultados de verificación: https://github.com/Zael022/JJ-SecureVault/blob/main/docs/Resultados_Verificacion.md
-- Informe de Deep Research (Fase 0): https://github.com/Zael022/JJ-SecureVault/blob/main/docs/Investigacion_Despliegue_JJ_SecureVault.pdf
-- Guion de la demostración: https://github.com/Zael022/JJ-SecureVault/blob/main/docs/Guion_Demostracion_10_Minutos.md
-
-**Revisiones de seguridad externas**
-- Cabeceras (securityheaders.com): https://securityheaders.com/?q=https%3A%2F%2Fjj-securevault.vercel.app&followRedirects=on
-- TLS/SSL (SSL Labs): https://www.ssllabs.com/ssltest/analyze.html?d=jj-securevault.vercel.app
-
-Los paneles de Render y Supabase son privados; su configuración y los datos cifrados se muestran en la demostración. Las credenciales de prueba (usuario y administrador) se entregan al docente por un canal privado, no en este repositorio.
+**Plantilla sin conectar:** esta rama no apunta a ninguna base de datos ni servicio. Para publicar tu propia copia en Supabase, Render y Vercel seguí **[DESPLIEGUE.md](DESPLIEGUE.md)** paso a paso.
 
 ## 1. Requisitos para Windows
 
@@ -139,13 +115,13 @@ Arquitectura: Navegador → Vercel (HTTPS, frontend React + cabeceras de segurid
 4. Los proyectos gratuitos se pausan tras 7 días sin actividad: entrar al panel durante la evaluación.
 
 ### Render (API)
-- Root Directory: `backend` · Build: `npm ci && npm run migrate` · Start: `npm start` · Health check: `/health`.
+- Root Directory: `backend` · Build: `npm ci --include=dev && npm run migrate` · Start: `npm start` · Health check: `/health`.
 - Variables (solo nombres): `NODE_ENV=production`, `TRUST_PROXY`, `APP_URL`, `FRONTEND_ORIGIN`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSL_CA`, `SESSION_SECRET`, `ENCRYPTION_KEY_BASE64`, `KEY_VERSION`.
 - `APP_URL` y `FRONTEND_ORIGIN` son la URL de Vercel. Crear el primer administrador con `npm run admin` desde una terminal local apuntando temporalmente a la base de producción.
 - Render reinicia el proceso automáticamente si falla. El plan gratuito se duerme por inactividad: abrir `/health` antes de la demostración.
 
 ### Vercel (frontend)
-- Root Directory: `frontend` (Vite). `frontend/vercel.json` define el rewrite hacia Render, el fallback de la SPA y las cabeceras (CSP, HSTS, etc.). Reemplazar `jj-securevault-api.onrender.com` por el dominio de Render.
+- Root Directory: `frontend` (Vite). `frontend/vercel.json` define el rewrite hacia Render, el fallback de la SPA y las cabeceras (CSP, HSTS, etc.). Reemplazar `REEMPLAZAR-CON-TU-API.onrender.com` por el dominio de tu servicio de Render.
 
 ### Correo de recuperación (limitación)
 El despliegue usa solo Render, Vercel y Supabase. Render gratis bloquea los puertos SMTP, por lo que en producción el token de recuperación se genera y se guarda como hash SHA-256 con expiración de 15 minutos, pero el correo no se envía y se registra el evento `reset_email_unavailable` sin incluir el token. El código admite un proveedor por API HTTPS (`BREVO_API_KEY`, `MAIL_FROM`) si se quisiera activar el envío. Se documenta como riesgo residual.
